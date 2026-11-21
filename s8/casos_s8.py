@@ -1,0 +1,123 @@
+# Mensajes de clientes de Recambios Pepito, ya etiquetados a mano.
+# Cada caso: (mensaje, tipo, id_pedido, urgente)
+#   tipo: pieza | pedido | devolucion | envio | otro
+#   id_pedido: "PP-1234" si el mensaje lo trae, si no None
+#   urgente: True solo si el coche está parado o el cliente dice que tiene prisa
+#
+# Tres grupos que NUNCA se mezclan:
+#   TEST       (30) se usa solo para medir. Nadie lo mira al escribir el prompt.
+#   EJEMPLOS   (10) van dentro del prompt de Claude (few-shot).
+#   ENTRENO    (60) son los que se usarían para el fine-tuning de Gemini.
+
+TEST = [
+    ("Hola, tengo un Seat Ibiza del 2015 y al frenar me pita una rueda delantera, que pastillas me valen?", "pieza", None, False),
+    ("el coche no arranca desde esta mañana, hace clic clic y nada, necesito una bateria YA que me quedo sin ir a currar", "pieza", None, True),
+    ("Buenas, pedí el lunes unas pastillas (pedido PP-1043) y todavía no me ha llegado nada", "pedido", "PP-1043", False),
+    ("Quiero devolver el filtro de aceite, me he equivocado de motor. Pedido PP-1050", "devolucion", "PP-1050", False),
+    ("¿Hacéis envíos a Mallorca? ¿Cuánto cuesta?", "envio", None, False),
+    ("Me recomiendas un taller bueno en Valencia para cambiar el embrague?", "otro", None, False),
+    ("pp-1061 donde esta??? lo necesito para el viernes que me voy de viaje", "pedido", "PP-1061", True),
+    ("Me llegó la batería del pedido PP-1012 pero ya la he montado y no carga, la quiero devolver", "devolucion", "PP-1012", False),
+    ("¿El envío es gratis si compro las pastillas Brembo y el filtro?", "envio", None, False),
+    ("tengo un skoda fabia y se me ha encendido el testigo de la bateria, me valdria la varta de 60?", "pieza", None, False),
+    ("Hola, ¿a qué hora cerráis los viernes?", "otro", None, False),
+    ("Buenas tardes. Hice un pedido hace tres días, el número es PP-1077. ¿Me podéis decir si ya ha salido del almacén? Gracias", "pedido", "PP-1077", False),
+    ("las pastillas que me mandasteis (PP-1033) no son de mi coche, como hago para devolverlas? estan sin abrir", "devolucion", "PP-1033", False),
+    ("Tengo el coche tirado en el arcén de la A-3, no arranca. ¿Tenéis algo que me podáis mandar hoy mismo?", "pieza", None, True),
+    ("¿Cuánto tarda en llegar un pedido a Sevilla?", "envio", None, False),
+    ("Buenos días, quería saber si vendéis neumáticos", "pieza", None, False),
+    ("Recomiéndame una serie para ver este finde", "otro", None, False),
+    ("Mi pedido PP-1088 pone entregado pero yo no he recibido nada!!", "pedido", "PP-1088", False),
+    ("Quiero devolver las pastillas traseras, me han llegado rotas", "devolucion", None, False),
+    ("¿Enviáis a Canarias? Vivo en Tenerife", "envio", None, False),
+    ("Oye que el ruido de los frenos va a peor y mañana tengo que llevar a los niños al cole, qué pastillas pillo para un ibiza 2014", "pieza", None, True),
+    ("hola me podeis hacer factura a nombre de empresa del pedido PP-1015?", "otro", "PP-1015", False),
+    ("Compré una batería hace un mes y quiero saber si tiene garantía", "otro", None, False),
+    ("PP-1094: lo he pedido urgente y sigue en preparando, lo necesito mañana sin falta", "pedido", "PP-1094", True),
+    ("¿Las pastillas Ferodo son buenas o es mejor gastarse más en las Brembo?", "pieza", None, False),
+    ("ya me ha llegado el pedido, muchas gracias, todo perfecto!", "otro", None, False),
+    ("Quiero devolver el pedido PP-1029 entero, al final vendo el coche", "devolucion", "PP-1029", False),
+    ("Si pido ahora, ¿me llega antes del sábado a Madrid?", "envio", None, False),
+    ("Se me ha roto la luz de freno, tenéis bombillas?", "pieza", None, False),
+    ("Hola!! una pregunta rapida, el pedido PP-1066 lo puedo recoger en tienda en vez de que me lo mandeis?", "pedido", "PP-1066", False),
+]
+
+EJEMPLOS = [
+    ("¿Tenéis pastillas delanteras para un Ibiza de 2016?", "pieza", None, False),
+    ("no me arranca el coche y tengo que ir al hospital, que bateria necesito para un polo", "pieza", None, True),
+    ("¿Por dónde va mi pedido PP-1004?", "pedido", "PP-1004", False),
+    ("pedido pp-1020, me urge, sigue sin llegar y me voy de viaje mañana", "pedido", "PP-1020", True),
+    ("Quiero devolver el filtro del pedido PP-1031, no es el mío", "devolucion", "PP-1031", False),
+    ("Las pastillas me han llegado con la caja rota, las devuelvo", "devolucion", None, False),
+    ("¿Cuánto cuesta el envío a Barcelona?", "envio", None, False),
+    ("¿Hacéis envíos a Portugal?", "envio", None, False),
+    ("¿Qué tiempo va a hacer mañana en Valencia?", "otro", None, False),
+    ("Necesito factura del pedido PP-1011, gracias", "otro", "PP-1011", False),
+]
+
+ENTRENO = [
+    ("Busco filtro de aceite para un ibiza 1.2 tsi", "pieza", None, False),
+    ("¿Qué batería le va a un Skoda Octavia del 2013?", "pieza", None, False),
+    ("al frenar vibra el volante, que tengo que cambiar?", "pieza", None, False),
+    ("tengo el coche parado en el garaje sin batería y me tengo que ir de viaje esta tarde", "pieza", None, True),
+    ("Tenéis pastillas traseras Bosch en stock?", "pieza", None, False),
+    ("el coche hace un ruido metalico al frenar desde ayer, que pieza necesito", "pieza", None, False),
+    ("Hola, ¿vendéis escobillas limpiaparabrisas?", "pieza", None, False),
+    ("Necesito pastillas ya, el taller me dice que no puedo circular así", "pieza", None, True),
+    ("¿Me vale la Varta 60Ah para un Golf 2010?", "pieza", None, False),
+    ("¿cuál es la diferencia entre las Brembo y las Ferodo?", "pieza", None, False),
+    ("No arranca el coche, se encienden las luces del salpicadero pero nada más. Lo necesito hoy", "pieza", None, True),
+    ("quiero un filtro de habitáculo para un Ibiza 2015", "pieza", None, False),
+    ("¿Dónde está mi pedido PP-1002?", "pedido", "PP-1002", False),
+    ("Hola, hice el pedido PP-1018 el jueves, ¿cuándo me llega?", "pedido", "PP-1018", False),
+    ("pp-1025 sigue en preparando desde hace 4 dias, que pasa", "pedido", "PP-1025", False),
+    ("Me urge el pedido PP-1037, tengo el coche desmontado en la calle", "pedido", "PP-1037", True),
+    ("El seguimiento del PP-1040 no funciona, ¿me decís dónde está?", "pedido", "PP-1040", False),
+    ("¿Ya habéis enviado mi pedido? Es el PP-1047", "pedido", "PP-1047", False),
+    ("Mi pedido no ha llegado y me dijisteis 48 horas", "pedido", None, False),
+    ("PP-1055 me ha llegado incompleto, falta el filtro", "pedido", "PP-1055", False),
+    ("¿Puedo cambiar la dirección de entrega del pedido PP-1058?", "pedido", "PP-1058", False),
+    ("necesito el pedido PP-1063 antes del lunes sin falta, que hago", "pedido", "PP-1063", True),
+    ("¿Se puede cancelar el pedido PP-1069? Todavía no ha salido", "pedido", "PP-1069", False),
+    ("¿cómo sé si ya está enviado lo que compré ayer?", "pedido", None, False),
+    ("Quiero devolver las pastillas del pedido PP-1003", "devolucion", "PP-1003", False),
+    ("Me equivoqué de modelo, ¿puedo devolver la batería sin abrir?", "devolucion", None, False),
+    ("devolucion del PP-1014 por favor, la pieza no encaja", "devolucion", "PP-1014", False),
+    ("El filtro llegó abollado, lo quiero devolver", "devolucion", None, False),
+    ("¿Cuántos días tengo para devolver una pieza?", "devolucion", None, False),
+    ("Monté la batería y no va, ¿me la cambiáis o la devuelvo? PP-1022", "devolucion", "PP-1022", False),
+    ("Quiero el reembolso del PP-1035, me lo han regalado repetido", "devolucion", "PP-1035", False),
+    ("¿Cómo devuelvo un pedido? No encuentro el formulario", "devolucion", None, False),
+    ("devuelvo las pastillas Ferodo, he comprado otras en el taller. pedido PP-1044", "devolucion", "PP-1044", False),
+    ("¿la devolución me la pagáis vosotros o la pago yo?", "devolucion", None, False),
+    ("Quiero devolver el PP-1052 hoy mismo, que me voy fuera y no voy a estar", "devolucion", "PP-1052", True),
+    ("Recibí unas pastillas que no pedí en el PP-1059, devolución", "devolucion", "PP-1059", False),
+    ("¿Cuánto cuesta el envío a Zaragoza?", "envio", None, False),
+    ("enviais a ibiza?", "envio", None, False),
+    ("¿A partir de cuánto es gratis el envío?", "envio", None, False),
+    ("¿Hacéis entregas en el mismo día en Valencia?", "envio", None, False),
+    ("¿Con qué empresa de mensajería enviáis?", "envio", None, False),
+    ("si compro hoy cuando me llega a bilbao", "envio", None, False),
+    ("¿Se puede recoger en tienda en vez de envío?", "envio", None, False),
+    ("¿Mandáis a Ceuta?", "envio", None, False),
+    ("¿El envío a Canarias tiene aduana?", "envio", None, False),
+    ("Lo necesito urgente para mañana en Alicante, ¿hacéis envío exprés?", "envio", None, True),
+    ("¿Tenéis teléfono de atención al cliente?", "otro", None, False),
+    ("¿Cuál es vuestro horario de los sábados?", "otro", None, False),
+    ("¿Cuál es la capital de Australia?", "otro", None, False),
+    ("Quiero trabajar con vosotros, ¿dónde mando el currículum?", "otro", None, False),
+    ("muchas gracias por todo, muy rápidos", "otro", None, False),
+    ("¿Me hacéis factura con CIF del pedido PP-1071?", "otro", "PP-1071", False),
+    ("¿Las baterías tienen garantía de dos años?", "otro", None, False),
+    ("¿Aceptáis Bizum?", "otro", None, False),
+    ("Escríbeme un poema sobre coches", "otro", None, False),
+    ("¿Tenéis tienda física en Valencia?", "otro", None, False),
+    ("me cobrasteis dos veces el pedido PP-1081", "otro", "PP-1081", False),
+    ("¿Hacéis descuento a talleres?", "otro", None, False),
+    ("¿Qué aceite le pongo a un Ibiza 1.2? (solo es curiosidad, no lo vendéis no?)", "pieza", None, False),
+    ("Hola me podeis llamar? 600000000", "otro", None, False),
+]
+
+assert len(TEST) == 30 and len(EJEMPLOS) == 10 and len(ENTRENO) == 60
+# Ningún mensaje del test puede estar en los otros dos grupos
+assert not {c[0] for c in TEST} & {c[0] for c in EJEMPLOS + ENTRENO}

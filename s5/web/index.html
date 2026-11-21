@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recambios Pepito SL · por dentro</title>
+<style>
+  :root { --naranja:#f26b1d; --naranja-claro:#fff1e8; --oscuro:#16181d; --gris:#6b7280; --borde:#e5e7eb; --fondo:#f6f6f4; --verde:#16a34a; --ambar:#f59e0b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fondo); color:var(--oscuro); height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--oscuro); color:#fff; padding:14px 28px; display:flex; align-items:center; gap:20px; }
+  .logo { font-weight:800; font-size:22px; letter-spacing:-.5px; }
+  .logo span { color:var(--naranja); }
+  .tag { font-size:12px; background:var(--naranja); color:#fff; padding:3px 9px; border-radius:20px; font-weight:700; }
+  .sesion { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:14px; }
+  .sesion select { padding:8px 10px; border-radius:8px; border:0; font-size:13px; }
+  button { cursor:pointer; border:0; border-radius:8px; font-weight:600; font-family:inherit; }
+  .btn { background:var(--naranja); color:#fff; padding:8px 14px; font-size:13px; }
+  .btn-sec { background:#2b2e36; color:#fff; padding:8px 14px; font-size:13px; }
+  main { flex:1; display:grid; grid-template-columns: 1fr 1.1fr; gap:20px; padding:20px 28px; min-height:0; }
+  .panel { background:#fff; border:1px solid var(--borde); border-radius:18px; display:flex; flex-direction:column; overflow:hidden; min-height:0; }
+  .cab { padding:14px 18px; border-bottom:1px solid var(--borde); display:flex; align-items:baseline; gap:10px; }
+  .cab b { font-size:16px; } .cab small { color:var(--gris); font-size:13px; }
+  .cab.chat { background:var(--naranja); color:#fff; border:0; } .cab.chat small { color:#fff; opacity:.9; }
+
+  /* CHAT */
+  #mensajes { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:#fafafa; }
+  .msg { max-width:85%; padding:10px 13px; border-radius:14px; font-size:15px; line-height:1.45; white-space:pre-wrap; }
+  .yo { align-self:flex-end; background:var(--oscuro); color:#fff; border-bottom-right-radius:4px; }
+  .bot { align-self:flex-start; background:#fff; border:1px solid var(--borde); border-bottom-left-radius:4px; }
+  .chip { align-self:flex-start; font-size:12px; background:var(--naranja-claro); color:#b4470b; border:1px solid #fbd2b8; padding:3px 9px; border-radius:20px; font-family:ui-monospace, monospace; }
+  .pausa { align-self:stretch; background:#fffbeb; border:2px solid var(--ambar); border-radius:14px; padding:14px; font-size:15px; }
+  .pausa b { display:block; margin-bottom:4px; } .pausa small { color:var(--gris); display:block; margin-bottom:10px; }
+  .pausa .acciones { display:flex; gap:8px; }
+  .ok { background:var(--verde); color:#fff; padding:9px 16px; } .no { background:#dc2626; color:#fff; padding:9px 16px; }
+  .sugerencias { display:flex; gap:6px; flex-wrap:wrap; padding:10px 12px 0; }
+  .sugerencias button { background:#f3f4f6; color:var(--oscuro); font-weight:500; font-size:12px; padding:6px 10px; border-radius:20px; }
+  form.enviar { display:flex; gap:8px; padding:12px; }
+  form.enviar input { flex:1; padding:11px 12px; border:1px solid var(--borde); border-radius:10px; font-size:15px; }
+  form.enviar button { background:var(--naranja); color:#fff; padding:0 16px; }
+
+  /* GRAFO */
+  .grafo { padding:10px 18px 0; }
+  svg { width:100%; height:auto; max-height:290px; display:block; }
+  .nodo rect, .nodo circle { fill:#fff; stroke:#cbd5e1; stroke-width:2; transition:all .25s; }
+  .nodo text { font-size:15px; font-weight:700; fill:var(--oscuro); text-anchor:middle; dominant-baseline:middle; }
+  .nodo .sub { font-size:11px; font-weight:500; fill:var(--gris); }
+  .nodo.visto rect, .nodo.visto circle { fill:var(--naranja-claro); stroke:#fbd2b8; }
+  .nodo.activo rect, .nodo.activo circle { fill:var(--naranja); stroke:var(--naranja); }
+  .nodo.activo text { fill:#fff; } .nodo.activo .sub { fill:#ffe4d3; }
+  .nodo.activo { animation: latir 1s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  .nodo.pausado rect { fill:#fef3c7; stroke:var(--ambar); stroke-width:3; }
+  .nodo.pausado { animation: latir 1.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes latir { 50% { transform: scale(1.05); } }
+  .arista { stroke:#cbd5e1; stroke-width:2.5; fill:none; transition:stroke .25s; }
+  .arista.viva { stroke:var(--naranja); stroke-width:3.5; }
+  .etq { font-size:11px; fill:var(--gris); }
+  .mem { margin:4px 18px 0; display:flex; gap:10px; flex-wrap:wrap; }
+  .pill { font-size:13px; background:#f3f4f6; border-radius:20px; padding:5px 12px; }
+  .pill b { color:var(--naranja); }
+  #pasos { flex:1; overflow-y:auto; margin:12px 18px 18px; border:1px solid var(--borde); border-radius:12px; padding:10px 12px; font-family:ui-monospace, Consolas, monospace; font-size:13px; line-height:1.7; background:#fcfcfb; }
+  #pasos .t { color:var(--gris); }
+  #pasos .n { color:var(--naranja); font-weight:700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Recambios <span>Pepito</span> SL</div>
+  <span class="tag">Por dentro · LangGraph</span>
+  <div class="sesion" id="sesion"></div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="cab chat"><b>Asistente Pepito</b><small id="estado">Sin iniciar sesión</small></div>
+    <div id="mensajes"></div>
+    <div class="sugerencias" id="sugerencias"></div>
+    <form class="enviar" id="form">
+      <input id="texto" placeholder="Pregunta por una pieza o por tu pedido..." autocomplete="off">
+      <button>Enviar</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="cab"><b>Qué está haciendo el agente</b><small>cada paso del grafo, en directo</small></div>
+    <div class="grafo">
+      <svg viewBox="0 0 560 330">
+        <defs><marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+        <path id="e-start" class="arista" d="M150,52 L150,112" marker-end="url(#flecha)"/>
+        <path id="e-ida" class="arista" d="M235,140 C300,105 340,105 375,128" marker-end="url(#flecha)"/>
+        <text class="etq" x="305" y="98" text-anchor="middle">pide herramienta</text>
+        <path id="e-vuelta" class="arista" d="M375,182 C340,205 300,205 235,180" marker-end="url(#flecha)"/>
+        <text class="etq" x="305" y="222" text-anchor="middle">resultado</text>
+        <path id="e-fin" class="arista" d="M150,192 L150,262" marker-end="url(#flecha)"/>
+        <text class="etq" x="160" y="232">responde</text>
+
+        <g class="nodo" id="n-START"><circle cx="150" cy="32" r="20"/><text x="150" y="33" style="font-size:11px">START</text></g>
+        <g class="nodo" id="n-agente"><rect x="65" y="115" width="170" height="74" rx="14"/><text x="150" y="143">agente</text><text class="sub" x="150" y="166">el modelo decide</text></g>
+        <g class="nodo" id="n-tools"><rect x="378" y="115" width="170" height="74" rx="14"/><text x="463" y="143">tools</text><text class="sub" x="463" y="166" id="sub-tools">ejecuta nuestras funciones</text></g>
+        <g class="nodo" id="n-END"><circle cx="150" cy="290" r="22"/><text x="150" y="291" style="font-size:12px">END</text></g>
+        <text x="463" y="212" text-anchor="middle" class="etq">✋ en devoluciones se para</text>
+        <text x="463" y="228" text-anchor="middle" class="etq">y espera a una persona</text>
+      </svg>
+    </div>
+    <div class="mem">
+      <span class="pill">💾 Memoria del hilo: <b id="nmsg">0</b> mensajes</span>
+      <span class="pill">👤 Cliente: <b id="quien">sin sesión</b></span>
+    </div>
+    <div id="pasos"></div>
+  </section>
+</main>
+
+<script>
+  let token = null, nombre = null, ocupado = false;
+  let conversacion = crypto.randomUUID();
+  const $ = (id) => document.getElementById(id);
+  const SUGERENCIAS = [
+    "Por las mañanas no me arranca el coche",
+    "¿Cómo va mi pedido PP-1001? Busca una alternativa a su pieza",
+    "Quiero devolver el pedido PP-1001",
+    "¿Cómo va el pedido PP-1002?",
+  ];
+
+  // ---------- sesión ----------
+  function pintarSesion() {
+    if (token) {
+      $("sesion").innerHTML = `<span>Hola, <b>${nombre}</b></span><button class="btn-sec" onclick="salir()">Cerrar sesión</button>`;
+      $("estado").textContent = `Sesión iniciada como ${nombre}`;
+      $("quien").textContent = nombre;
+    } else {
+      $("sesion").innerHTML = `
+        <select id="email"><option value="ana@correo.com">ana@correo.com</option><option value="luis@correo.com">luis@correo.com</option></select>
+        <button class="btn" onclick="entrar()">Iniciar sesión</button>`;
+      $("estado").textContent = "Sin iniciar sesión";
+      $("quien").textContent = "sin sesión";
+    }
+  }
+  async function entrar() {
+    const r = await fetch("/api/login", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ email:$("email").value, password:"1234" }) }).then(r => r.json());
+    if (!r.ok) return;
+    token = r.token; nombre = r.nombre; pintarSesion();
+    burbuja("bot", `Has iniciado sesión como ${nombre}.`);
+  }
+  function salir() {
+    token = null; nombre = null; conversacion = crypto.randomUUID();
+    $("mensajes").innerHTML = ""; $("pasos").innerHTML = ""; $("nmsg").textContent = "0";
+    limpiarGrafo(); pintarSesion(); bienvenida();
+  }
+
+  // ---------- chat ----------
+  const escapar = (t) => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  function burbuja(tipo, texto) {
+    const d = document.createElement("div"); d.className = "msg " + tipo;
+    d.dataset.raw = texto || ""; pintarTexto(d);
+    $("mensajes").appendChild(d); $("mensajes").scrollTop = 1e9; return d;
+  }
+  function pintarTexto(d) { d.innerHTML = escapar(d.dataset.raw).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+  function nota(clase, html) {
+    const d = document.createElement("div"); d.className = clase; d.innerHTML = html;
+    $("mensajes").appendChild(d); $("mensajes").scrollTop = 1e9; return d;
+  }
+  function bienvenida() { burbuja("bot", "¡Hola! Soy el asistente de Recambios Pepito. Pregúntame por una pieza, una avería o tu pedido."); }
+
+  // ---------- grafo ----------
+  const NODOS = ["START","agente","tools","END"];
+  function limpiarGrafo() {
+    NODOS.forEach(n => $("n-"+n).classList.remove("activo","visto","pausado"));
+    document.querySelectorAll(".arista").forEach(a => a.classList.remove("viva"));
+    $("sub-tools").textContent = "ejecuta nuestras funciones";
+  }
+  let anterior = null;
+  function encender(nodo) {
+    NODOS.forEach(n => { const g = $("n-"+n); if (g.classList.contains("activo")) { g.classList.remove("activo"); g.classList.add("visto"); } });
+    document.querySelectorAll(".arista").forEach(a => a.classList.remove("viva"));
+    const arista = { "START>agente":"e-start", "agente>tools":"e-ida", "tools>agente":"e-vuelta", "agente>END":"e-fin" }[anterior + ">" + nodo];
+    if (arista) $(arista).classList.add("viva");
+    $("n-"+nodo).classList.add("activo"); anterior = nodo;
+  }
+  function paso(icono, html) {
+    const hora = new Date().toLocaleTimeString("es-ES");
+    $("pasos").insertAdjacentHTML("beforeend", `<div><span class="t">${hora}</span> ${icono} ${html}</div>`);
+    $("pasos").scrollTop = 1e9;
+  }
+
+  // ---------- streaming ----------
+  async function lanzar(ruta, cuerpo, desdeInicio) {
+    ocupado = true;
+    if (desdeInicio) { limpiarGrafo(); anterior = null; encender("START"); paso("🚪", "<span class='n'>START</span> entra el mensaje"); }
+    let actual = null;
+    const r = await fetch(ruta, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(cuerpo) });
+    const lector = r.body.getReader(); const dec = new TextDecoder(); let buffer = "";
+    while (true) {
+      const { value, done } = await lector.read(); if (done) break;
+      buffer += dec.decode(value, { stream:true });
+      let corte;
+      while ((corte = buffer.indexOf("\n\n")) >= 0) {
+        const linea = buffer.slice(0, corte).replace(/^data: /, ""); buffer = buffer.slice(corte + 2);
+        if (!linea.trim()) continue;
+        const e = JSON.parse(linea);
+        if (e.tipo === "nodo") {
+          $("n-"+e.nodo).classList.remove("pausado");
+          encender(e.nodo);
+          if (e.nodo === "agente") { paso("🧠", "<span class='n'>agente</span> el modelo lee la conversación y decide"); actual = null; }
+          if (e.nodo === "END") paso("✅", "<span class='n'>END</span> responde al cliente");
+        } else if (e.tipo === "pide") {
+          e.herramientas.forEach(h => { nota("chip", "🔧 " + escapar(h) + "()"); paso("🔧", `el modelo <b>pide</b> ${escapar(h)}()`); });
+          $("sub-tools").textContent = e.herramientas.join(", ");
+        } else if (e.tipo === "resultado") {
+          paso("📦", `<span class='n'>tools</span> ${escapar(e.herramienta)} → ${escapar(e.texto)}`);
+        } else if (e.tipo === "texto") {
+          if (!actual) actual = burbuja("bot", "");
+          actual.dataset.raw += e.texto; pintarTexto(actual); $("mensajes").scrollTop = 1e9;
+        } else if (e.tipo === "pausa") {
+          $("n-tools").classList.remove("activo"); $("n-tools").classList.add("pausado");
+          paso("✋", `<b>PAUSA</b> el grafo se para y espera a una persona · ${escapar(e.pedido || "")}`);
+          const caja = nota("pausa", `<b>✋ ${escapar(e.pregunta)}</b><small>Pedido ${escapar(e.pedido || "")} · ${escapar(e.accion || "")}</small>
+            <div class="acciones"><button class="ok">Confirmar</button><button class="no">Cancelar</button></div>`);
+          caja.querySelector(".ok").onclick = () => decidir(caja, true);
+          caja.querySelector(".no").onclick = () => decidir(caja, false);
+        } else if (e.tipo === "fin") {
+          $("nmsg").textContent = e.mensajes;
+          paso("💾", `checkpoint guardado · ${e.mensajes} mensajes en el hilo` + (e.siguiente.length ? ` · pendiente: ${e.siguiente.join(", ")}` : ""));
+        } else if (e.tipo === "error") {
+          burbuja("bot", "⚠️ " + e.texto); paso("⚠️", escapar(e.texto));
+        }
+      }
+    }
+    ocupado = false;
+  }
+  function decidir(caja, si) {
+    caja.querySelector(".acciones").innerHTML = si ? "✅ Confirmado por la persona" : "❌ Cancelado por la persona";
+    paso(si ? "👍" : "👎", `la persona responde <b>${si ? "True" : "False"}</b> · Command(resume=${si ? "True" : "False"}) en el mismo hilo`);
+    lanzar("/api/reanudar", { conversacion, confirmar: si, token }, false);
+  }
+  function enviar(texto) {
+    if (ocupado || !texto) return;
+    burbuja("yo", texto);
+    lanzar("/api/chat", { texto, conversacion, token }, true);
+  }
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("texto").value.trim(); $("texto").value = ""; enviar(t); });
+  $("sugerencias").innerHTML = SUGERENCIAS.map((s, i) => `<button data-i="${i}">${escapar(s)}</button>`).join("");
+  $("sugerencias").querySelectorAll("button").forEach(b => b.onclick = () => enviar(SUGERENCIAS[b.dataset.i]));
+
+  pintarSesion(); bienvenida();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recambios Pepito SL</title>
+<style>
+  :root { --naranja:#f26b1d; --oscuro:#16181d; --gris:#6b7280; --borde:#e5e7eb; --fondo:#f6f6f4; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fondo); color:var(--oscuro); }
+  header { background:var(--oscuro); color:#fff; padding:14px 32px; display:flex; align-items:center; gap:24px; position:sticky; top:0; z-index:5; }
+  .logo { font-weight:800; font-size:22px; letter-spacing:-.5px; }
+  .logo span { color:var(--naranja); }
+  nav { display:flex; gap:20px; font-size:14px; color:#c9cbd1; }
+  .sesion { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:14px; }
+  .sesion input { padding:8px 10px; border-radius:8px; border:0; width:160px; font-size:13px; }
+  button { cursor:pointer; border:0; border-radius:8px; font-weight:600; }
+  .btn { background:var(--naranja); color:#fff; padding:8px 14px; font-size:13px; }
+  .btn-sec { background:#2b2e36; color:#fff; padding:8px 14px; font-size:13px; }
+  .hola { font-weight:600; }
+  .hero { padding:56px 32px 40px; display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; }
+  .hero h1 { font-size:44px; line-height:1.05; letter-spacing:-1.5px; max-width:640px; }
+  .hero h1 em { font-style:normal; color:var(--naranja); }
+  .hero p { color:var(--gris); margin-top:14px; font-size:17px; max-width:560px; }
+  .ventajas { display:flex; gap:12px; flex-wrap:wrap; }
+  .ventaja { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:12px 16px; font-size:14px; }
+  .ventaja b { display:block; font-size:15px; }
+  h2 { padding:0 32px 14px; font-size:22px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:16px; padding:0 456px 120px 32px; }
+  @media (max-width:1100px) { .grid { padding-right:32px; } }
+  .card { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .ref { font-size:12px; color:var(--naranja); font-weight:700; }
+  .card h3 { font-size:16px; line-height:1.25; }
+  .card p { font-size:13px; color:var(--gris); flex:1; }
+  .precio { font-size:20px; font-weight:800; }
+  .error { color:#fca5a5; font-size:12px; }
+
+  /* CHAT */
+  #chat { position:fixed; right:24px; bottom:24px; width:400px; height:600px; background:#fff; border-radius:18px;
+          box-shadow:0 20px 60px rgba(0,0,0,.25); display:flex; flex-direction:column; overflow:hidden; z-index:10; }
+  .chat-cab { background:var(--naranja); color:#fff; padding:14px 18px; }
+  .chat-cab b { font-size:16px; }
+  .chat-cab small { display:block; opacity:.9; font-size:12px; margin-top:2px; }
+  #mensajes { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:#fafafa; }
+  .msg { max-width:85%; padding:10px 13px; border-radius:14px; font-size:14px; line-height:1.4; white-space:pre-wrap; }
+  .yo { align-self:flex-end; background:var(--oscuro); color:#fff; border-bottom-right-radius:4px; }
+  .bot { align-self:flex-start; background:#fff; border:1px solid var(--borde); border-bottom-left-radius:4px; }
+  .chips { align-self:flex-start; display:flex; gap:6px; flex-wrap:wrap; margin-top:-4px; }
+  .chip { font-size:11px; background:#fff1e8; color:#b4470b; border:1px solid #fbd2b8; padding:3px 8px; border-radius:20px; font-family:ui-monospace, monospace; }
+  .escribiendo { align-self:flex-start; color:var(--gris); font-size:13px; font-style:italic; }
+  form.enviar { display:flex; gap:8px; padding:12px; border-top:1px solid var(--borde); }
+  form.enviar input { flex:1; padding:11px 12px; border:1px solid var(--borde); border-radius:10px; font-size:14px; }
+  form.enviar button { background:var(--naranja); color:#fff; padding:0 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Recambios <span>Pepito</span> SL</div>
+  <nav><span>Frenos</span><span>Filtros</span><span>Baterías</span><span>Iluminación</span></nav>
+  <div class="sesion" id="sesion"></div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>La pieza que buscas, <em>en 24-48&nbsp;h</em> en tu casa.</h1>
+    <p>Recambios para Seat, Volkswagen y Skoda. ¿No sabes qué pieza necesitas? Cuéntale la avería a nuestro asistente.</p>
+  </div>
+  <div class="ventajas">
+    <div class="ventaja"><b>Envío gratis</b>desde 50 €</div>
+    <div class="ventaja"><b>14 días</b>para devolver</div>
+    <div class="ventaja"><b>960 00 00 00</b>L-V 9 a 18 h</div>
+  </div>
+</section>
+
+<h2>Catálogo</h2>
+<div class="grid" id="grid"></div>
+
+<div id="chat">
+  <div class="chat-cab"><b>Asistente Pepito</b><small id="estado">Sin iniciar sesión</small></div>
+  <div id="mensajes"></div>
+  <form class="enviar" id="form">
+    <input id="texto" placeholder="Pregunta por una pieza o por tu pedido..." autocomplete="off">
+    <button>Enviar</button>
+  </form>
+</div>
+
+<script>
+  let token = null, nombre = null;
+  let conversacion = crypto.randomUUID();
+  const $ = (id) => document.getElementById(id);
+
+  function pintarSesion(error) {
+    if (token) {
+      $("sesion").innerHTML = `<span class="hola">Hola, ${nombre}</span><button class="btn-sec" onclick="salir()">Cerrar sesión</button>`;
+      $("estado").textContent = `Sesión iniciada como ${nombre}`;
+    } else {
+      $("sesion").innerHTML = `
+        ${error ? `<span class="error">${error}</span>` : ""}
+        <input id="email" placeholder="email" value="ana@correo.com">
+        <input id="pass" type="password" placeholder="contraseña" value="1234">
+        <button class="btn" onclick="entrar()">Iniciar sesión</button>`;
+      $("estado").textContent = "Sin iniciar sesión";
+    }
+  }
+
+  async function entrar() {
+    const r = await fetch("/api/login", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ email:$("email").value, password:$("pass").value }) }).then(r => r.json());
+    if (!r.ok) return pintarSesion(r.error);
+    token = r.token; nombre = r.nombre;
+    pintarSesion();
+    burbuja("bot", `Has iniciado sesión como ${nombre}. Ya puedo consultar tus pedidos.`);
+  }
+
+  function salir() {
+    token = null; nombre = null;
+    conversacion = crypto.randomUUID();   // conversación nueva: el siguiente no ve nada del anterior
+    $("mensajes").innerHTML = "";
+    pintarSesion();
+    bienvenida();
+  }
+
+  function burbuja(tipo, texto) {
+    const d = document.createElement("div");
+    d.className = "msg " + tipo;
+    const seguro = texto.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    d.innerHTML = seguro.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");   // **negrita** -> negrita
+    $("mensajes").appendChild(d); $("mensajes").scrollTop = 1e9;
+    return d;
+  }
+
+  function chips(lista) {
+    if (!lista.length) return;
+    const d = document.createElement("div"); d.className = "chips";
+    lista.forEach(h => { const c = document.createElement("span"); c.className = "chip"; c.textContent = "🔧 " + h + "()"; d.appendChild(c); });
+    $("mensajes").appendChild(d);
+  }
+
+  function bienvenida() { burbuja("bot", "¡Hola! Soy el asistente de Recambios Pepito. Pregúntame por una pieza, una avería o tu pedido."); }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const texto = $("texto").value.trim(); if (!texto) return;
+    $("texto").value = ""; burbuja("yo", texto);
+    const espera = document.createElement("div"); espera.className = "escribiendo"; espera.textContent = "Pepito está escribiendo...";
+    $("mensajes").appendChild(espera);
+    try {
+      const r = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ texto, conversacion, token }) }).then(r => r.json());
+      espera.remove(); chips(r.herramientas); burbuja("bot", r.respuesta);
+    } catch (err) { espera.remove(); burbuja("bot", "Error de conexión con el servidor."); }
+  });
+
+  fetch("/api/catalogo").then(r => r.json()).then(fichas => {
+    $("grid").innerHTML = fichas.map(f => `
+      <div class="card"><div class="ref">${f.ref}</div><h3>${f.nombre}</h3>
+      <p>${f.detalle.replace(f.precio, "").replace(/\.\s*\./g, ".")}</p><div class="precio">${f.precio}</div></div>`).join("");
+  });
+
+  pintarSesion(); bienvenida();
+</script>
+</body>
+</html>

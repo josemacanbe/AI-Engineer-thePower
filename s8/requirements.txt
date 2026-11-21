@@ -1,0 +1,5 @@
+google-genai>=2.34
+anthropic>=2.9
+langchain-anthropic>=1.7
+# solo para paso5b --lanzar (subir el JSONL al bucket)
+google-cloud-storage

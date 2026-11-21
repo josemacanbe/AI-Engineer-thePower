@@ -1,0 +1,37 @@
+# Recambios Pepito SL
+
+Proyecto práctico de AI Engineer en thePower. Construimos un asistente para una tienda ficticia de recambios y lo ampliamos sesión a sesión.
+
+| Sesión | Código | Material |
+|---|---|---|
+| S4 · LangChain | Ejemplos en la raíz y [web inicial](web/) | [Prácticas y PDF](materiales/s04-langchain/) |
+| S5 · LangGraph | [Grafo, herramientas y web](s5/) | [Presentación y plantilla EventHub](materiales/s05-langgraph/) |
+| S6 · Observabilidad | [Langfuse y LangSmith](s6/) | [Presentación](materiales/s06-observabilidad/) |
+| S8 · Gemini y Claude | [Clasificación, multimodalidad y evaluación](s8/) | [Presentación e intro en vídeo](materiales/s08-gemini-claude/) |
+
+## Clonar y preparar el entorno
+
+```powershell
+git clone https://github.com/josemacanbe/AI-Engineer-thePower.git
+cd AI-Engineer-thePower
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt -r s5/requirements.txt -r s6/requirements.txt -r s8/requirements.txt
+Copy-Item .env.example .env
+```
+
+Usa Python 3.12. En macOS o Linux, activa el entorno con `source .venv/bin/activate` y copia la plantilla con `cp .env.example .env`. Añade al `.env` tus propias claves según la sesión.
+
+## Probar LangGraph sin claves
+
+```text
+python s5/paso1_grafo_simple.py
+python s5/verificar.py --local
+python s5/web/app.py --local
+```
+
+Abre la web en http://127.0.0.1:8001. Ana y Luis son usuarios ficticios para practicar con los pedidos. Las demos web están pensadas para ejecutarse en local.
+
+## Recibir las siguientes clases
+
+Para actualizar tu copia, ejecuta `git pull --ff-only` desde la rama `main`. Los ejemplos y los materiales se incorporan por sesión.
