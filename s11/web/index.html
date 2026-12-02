@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Recambios Pepito SL · Laboratorio RAG</title>
+<style>
+  :root { --naranja:#f26b1d; --naranja-claro:#fff1e8; --naranja-borde:#fbd2b8; --oscuro:#16181d; --gris:#6b7280;
+          --borde:#e5e7eb; --fondo:#f6f6f4; --verde:#15803d; --verde-claro:#ecfdf3; --rojo:#b91c1c; --rojo-claro:#fef2f2;
+          --ambar:#b45309; --ambar-claro:#fffbeb; --azul:#1d4ed8; --azul-claro:#eff6ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--fondo); }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fondo); color:var(--oscuro); min-height:100vh; }
+  button { cursor:pointer; border:0; font-family:inherit; }
+  header { background:var(--oscuro); color:#fff; padding:14px 28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .logo { font-weight:800; font-size:22px; letter-spacing:-.5px; }
+  .logo span { color:var(--naranja); }
+  .tag { font-size:12px; background:var(--naranja); color:#fff; padding:3px 9px; border-radius:20px; font-weight:700; }
+  .modo { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13px; }
+  .modo .seg { display:flex; background:#2b2e36; border-radius:10px; padding:3px; }
+  .modo .seg button { background:transparent; color:#cbd5e1; padding:7px 12px; border-radius:8px; font-weight:600; font-size:13px; }
+  .modo .seg button.on { background:var(--naranja); color:#fff; }
+  .modo .seg button:disabled { opacity:.4; cursor:not-allowed; }
+  .modo small { color:#9ca3af; max-width:260px; }
+  nav { display:flex; gap:4px; padding:0 28px; background:#fff; border-bottom:1px solid var(--borde); overflow-x:auto; }
+  nav button { background:none; padding:14px 14px 12px; font-size:15px; font-weight:600; color:var(--gris); border-bottom:3px solid transparent; white-space:nowrap; }
+  nav button.on { color:var(--oscuro); border-bottom-color:var(--naranja); }
+  .vista { display:none; padding:22px 28px 40px; max-width:1400px; margin:0 auto; }
+  .vista.on { display:block; }
+  h2 { font-size:22px; letter-spacing:-.4px; margin-bottom:6px; }
+  .intro { color:var(--gris); font-size:15px; margin-bottom:16px; max-width:900px; line-height:1.5; }
+
+  /* ---------- pregunta ---------- */
+  form.preg { display:flex; gap:10px; margin-bottom:12px; }
+  form.preg input { flex:1; min-width:0; padding:14px 16px; border:1px solid var(--borde); border-radius:12px; font-size:17px; background:#fff; }
+  form.preg input:focus { outline:2px solid var(--naranja-borde); border-color:var(--naranja); }
+  form.preg button { background:var(--naranja); color:#fff; padding:0 22px; border-radius:12px; font-weight:700; font-size:16px; }
+  form.preg button:disabled { opacity:.6; }
+  .grupos { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+  .grupo { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .grupo b { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--gris); width:150px; flex-shrink:0; }
+  .grupo button { background:#fff; border:1px solid var(--borde); color:var(--oscuro); font-size:13px; padding:6px 11px; border-radius:20px; }
+  .grupo button:hover { border-color:var(--naranja); color:#b4470b; }
+
+  /* ---------- tres respuestas ---------- */
+  .tres { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+  .resp { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; min-height:190px; }
+  .resp .cab { display:flex; align-items:center; gap:8px; }
+  .resp .num { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:13px; background:#f3f4f6; flex-shrink:0; }
+  .resp h3 { font-size:16px; }
+  .resp .que { font-size:12.5px; color:var(--gris); }
+  .resp .texto { font-size:15.5px; line-height:1.5; white-space:pre-wrap; }
+  .resp.crag { border:2px solid var(--naranja); }
+  .resp.crag .num { background:var(--naranja); color:#fff; }
+  .resp .vacio { color:var(--gris); font-style:italic; }
+  .fuentes { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
+  .ficha-chip { font-family:ui-monospace, Consolas, monospace; font-size:12px; padding:3px 8px; border-radius:6px; border:1px solid var(--borde); background:#f9fafb; }
+  .ficha-chip.mal { background:var(--rojo-claro); border-color:#fecaca; color:var(--rojo); }
+  .ficha-chip.bien { background:var(--verde-claro); border-color:#bbf7d0; color:var(--verde); }
+  .ficha-chip.prov { background:var(--azul-claro); border-color:#bfdbfe; color:var(--azul); }
+  .aviso { font-size:13px; padding:8px 10px; border-radius:8px; line-height:1.4; }
+  .aviso.mal { background:var(--rojo-claro); color:var(--rojo); }
+  .aviso.bien { background:var(--verde-claro); color:var(--verde); }
+  .aviso.info { background:var(--azul-claro); color:var(--azul); }
+  .cita { background:var(--naranja-claro); color:#b4470b; border-radius:5px; padding:0 4px; font-family:ui-monospace, Consolas, monospace; font-size:.85em; }
+  .cargando { display:flex; gap:5px; } .cargando i { width:8px; height:8px; border-radius:50%; background:#d1d5db; animation:p 1s infinite; }
+  .cargando i:nth-child(2){animation-delay:.15s} .cargando i:nth-child(3){animation-delay:.3s}
+  @keyframes p { 50% { background:var(--naranja); } }
+
+  /* ---------- por dentro ---------- */
+  .dentro { display:grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap:14px; }
+  .panel { background:#fff; border:1px solid var(--borde); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .panel > .t { padding:13px 16px; border-bottom:1px solid var(--borde); display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .panel > .t b { font-size:15px; } .panel > .t small { color:var(--gris); font-size:12.5px; }
+  svg { width:100%; height:auto; display:block; }
+  .nodo rect { fill:#fff; stroke:#cbd5e1; stroke-width:2; transition:all .25s; cursor:pointer; }
+  .nodo text { font-size:13px; font-weight:700; fill:var(--oscuro); text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
+  .nodo .sub { font-size:10px; font-weight:500; fill:var(--gris); }
+  .nodo:hover rect { stroke:var(--naranja); }
+  .nodo.visto rect { fill:var(--naranja-claro); stroke:var(--naranja-borde); }
+  .nodo.activo rect { fill:var(--naranja); stroke:var(--naranja); }
+  .nodo.activo text { fill:#fff; } .nodo.activo .sub { fill:#ffe4d3; }
+  .nodo.activo { animation: latir .9s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  @keyframes latir { 50% { transform: scale(1.06); } }
+  .arista { stroke:#cbd5e1; stroke-width:2.2; fill:none; transition:stroke .25s; }
+  .arista.viva { stroke:var(--naranja); stroke-width:3.4; }
+  .etq { font-size:10px; fill:var(--gris); }
+  #pasos { margin:0 16px 16px; border:1px solid var(--borde); border-radius:12px; padding:8px 12px; font-size:13.5px; line-height:1.5; background:#fcfcfb; min-height:80px; }
+  #pasos .paso { padding:6px 0; border-bottom:1px dashed var(--borde); display:grid; grid-template-columns:22px 1fr; gap:6px; }
+  #pasos .paso:last-child { border:0; }
+  #pasos .paso b { color:#b4470b; }
+  #pasos .paso span { color:#374151; }
+  #pasos .n { font-family:ui-monospace, monospace; color:var(--gris); }
+  .pista { color:var(--gris); font-size:13px; padding:10px 0; }
+  table.rev { width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.rev th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--gris); padding:9px 10px; border-bottom:1px solid var(--borde); }
+  table.rev td { padding:9px 10px; border-bottom:1px solid #f1f1f1; vertical-align:top; }
+  table.rev tr.ok td { background:#f7fdf9; }
+  table.rev td.id { font-family:ui-monospace, monospace; font-size:12.5px; }
+  table.rev small { display:block; color:var(--gris); font-size:12px; }
+  .s { font-weight:700; } .s.si { color:var(--verde); } .s.no { color:var(--rojo); } .s.na { color:#9ca3af; }
+  .barra { height:6px; background:#f1f1f1; border-radius:4px; width:70px; margin-top:4px; }
+  .barra i { display:block; height:100%; background:var(--naranja); border-radius:4px; }
+  .evid { padding:12px 16px 16px; display:flex; flex-direction:column; gap:8px; }
+  .evid .fila { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; font-size:14px; }
+  .evid .fila b { min-width:120px; }
+  .codigo { display:none; margin:0 16px 16px; }
+  .codigo.on { display:block; }
+  .codigo .t2 { display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px; }
+  .codigo .t2 button { background:#f3f4f6; padding:4px 10px; border-radius:6px; font-size:12px; }
+  .codigo pre { background:#0f1115; color:#e5e7eb; padding:14px; border-radius:10px; font-size:12.5px; line-height:1.5; overflow:auto; max-height:360px; }
+
+  /* ---------- catálogo ---------- */
+  .filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  .filtros input { padding:10px 12px; border:1px solid var(--borde); border-radius:10px; font-size:14px; min-width:240px; flex:1; max-width:420px; }
+  .filtros button { background:#fff; border:1px solid var(--borde); padding:7px 12px; border-radius:20px; font-size:13px; }
+  .filtros button.on { background:var(--oscuro); color:#fff; border-color:var(--oscuro); }
+  .leyenda { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:var(--gris); margin-bottom:14px; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px; }
+  .tarjeta { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+  .tarjeta.obs { background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fdf3f3 10px,#fdf3f3 20px); border-color:#fecaca; }
+  .tarjeta.prov { border-color:#bfdbfe; background:#f8fbff; }
+  .tarjeta .arriba { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .tarjeta .id { font-family:ui-monospace, monospace; font-size:12px; color:var(--gris); }
+  .tarjeta h4 { font-size:15px; }
+  .tarjeta p { font-size:13px; color:#4b5563; line-height:1.4; }
+  .tarjeta dl { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; font-size:12.5px; margin-top:4px; }
+  .tarjeta dt { color:var(--gris); } .tarjeta dd { font-weight:600; }
+  .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+  .badge.v { background:var(--verde-claro); color:var(--verde); }
+  .badge.o { background:var(--rojo-claro); color:var(--rojo); }
+  .badge.p { background:var(--azul-claro); color:var(--azul); }
+
+  /* ---------- cuándo ---------- */
+  .lema { background:var(--oscuro); color:#fff; border-radius:18px; padding:26px 28px; margin-bottom:18px; }
+  .lema h2 { font-size:28px; margin-bottom:10px; }
+  .lema p { color:#d1d5db; font-size:16px; line-height:1.55; max-width:900px; }
+  .lema .tres-p { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .lema .tres-p span { background:#2b2e36; border-radius:10px; padding:10px 14px; font-size:15px; }
+  .lema .tres-p b { color:var(--naranja); }
+  .dos { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
+  .col h3 { font-size:17px; margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+  .caso { background:#fff; border:1px solid var(--borde); border-left:4px solid var(--verde); border-radius:12px; padding:13px 14px; margin-bottom:10px; }
+  .col.no .caso { border-left-color:var(--rojo); }
+  .caso b { font-size:15px; display:block; margin-bottom:4px; }
+  .caso p { font-size:13.5px; color:#4b5563; line-height:1.45; }
+  .caso button { margin-top:8px; background:var(--naranja-claro); color:#b4470b; border:1px solid var(--naranja-borde); padding:5px 10px; border-radius:8px; font-size:12.5px; font-weight:600; }
+  .analog { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .analog div { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px; font-size:14px; line-height:1.45; }
+  .analog b { display:block; color:#b4470b; font-size:12px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+
+  @media (max-width: 980px) {
+    .tres, .dentro, .dos, .analog { grid-template-columns:1fr; }
+    .grupo b { width:100%; }
+  }
+  @media (max-width: 600px) {
+    header, nav { padding-left:16px; padding-right:16px; }
+    .vista { padding:16px 16px 32px; }
+    .modo { margin-left:0; width:100%; flex-wrap:wrap; }
+    form.preg { flex-direction:column; } form.preg button { padding:12px; }
+    table.rev .ocultable { display:none; }
+    .filtros input { min-width:0; max-width:none; width:100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Recambios <span>Pepito</span> SL</div>
+  <span class="tag">Por dentro · RAG</span>
+  <div class="modo">
+    <div class="seg"><button id="b-ia" onclick="ponerModo('ia')">Con IA</button><button id="b-local" onclick="ponerModo('local')">Local</button></div>
+    <small id="estado-ia">Comprobando…</small>
+  </div>
+</header>
+
+<nav>
+  <button data-v="lab" class="on" onclick="verVista('lab')">🔬 Laboratorio</button>
+  <button data-v="cat" onclick="verVista('cat')">📦 Catálogo</button>
+  <button data-v="cuando" onclick="verVista('cuando')">🤔 ¿Cuándo usar RAG?</button>
+</nav>
+
+<!-- ======================= LABORATORIO ======================= -->
+<section class="vista on" id="v-lab">
+  <h2>La misma pregunta, tres formas de contestar</h2>
+  <p class="intro">Escribe como un cliente o elige un ejemplo. Verás qué contesta el modelo solo, qué contesta un RAG que no revisa lo que encuentra y qué hace CRAG paso a paso.</p>
+  <form class="preg" id="form">
+    <input id="texto" placeholder="¿La batería BT-500 admite Start-Stop?" autocomplete="off">
+    <button id="enviar">Preguntar</button>
+  </form>
+  <div class="grupos" id="grupos"></div>
+
+  <div class="tres">
+    <article class="resp" id="r-sin">
+      <div class="cab"><span class="num">1</span><div><h3>Sin RAG</h3><div class="que">Solo el modelo, de memoria</div></div></div>
+      <div class="texto vacio">Haz una pregunta para empezar.</div>
+    </article>
+    <article class="resp" id="r-ing">
+      <div class="cab"><span class="num">2</span><div><h3>RAG ingenuo</h3><div class="que">Las 3 fichas más parecidas, sin revisar</div></div></div>
+      <div class="texto vacio">—</div>
+    </article>
+    <article class="resp crag" id="r-crag">
+      <div class="cab"><span class="num">3</span><div><h3>CRAG</h3><div class="que">Evalúa, corrige y cita cada dato</div></div></div>
+      <div class="texto vacio">—</div>
+    </article>
+  </div>
+
+  <div class="dentro">
+    <section class="panel">
+      <div class="t"><b>Qué hace CRAG por dentro</b><small>el grafo de LangGraph, paso a paso · pulsa un nodo para ver su código</small></div>
+      <svg viewBox="0 0 760 330" role="img" aria-label="Grafo CRAG">
+        <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+        <path id="e-interpretar-router" class="arista" d="M128,165 L152,165" marker-end="url(#fl)"/>
+        <path id="e-router-recuperar" class="arista" d="M262,165 L292,165" marker-end="url(#fl)"/>
+        <text class="etq" x="277" y="152" text-anchor="middle" style="font-size:8.5px">catálogo</text>
+        <path id="e-router-general" class="arista" d="M207,138 C207,80 240,62 292,62" marker-end="url(#fl)"/>
+        <text class="etq" x="214" y="92">general</text>
+        <path id="e-router-pedido" class="arista" d="M207,192 C207,250 240,268 292,268" marker-end="url(#fl)"/>
+        <text class="etq" x="214" y="245">pedido</text>
+        <path id="e-recuperar-evaluar" class="arista" d="M402,165 L432,165" marker-end="url(#fl)"/>
+        <path id="e-evaluar-responder" class="arista" d="M542,165 L612,165" marker-end="url(#fl)"/>
+        <text class="etq" x="577" y="157" text-anchor="middle">correcta</text>
+        <path id="e-evaluar-corregir" class="arista" d="M487,192 L487,238" marker-end="url(#fl)"/>
+        <text class="etq" x="493" y="220">falta algo</text>
+        <path id="e-corregir-responder" class="arista" d="M542,265 C600,265 667,250 667,194" marker-end="url(#fl)"/>
+
+        <g class="nodo" id="n-interpretar" onclick="verCodigo('interpretar')"><rect x="18" y="138" width="110" height="54" rx="12"/><text x="73" y="158">interpretar</text><text class="sub" x="73" y="177">SKU, campos, coche</text></g>
+        <g class="nodo" id="n-router" onclick="verCodigo('router')"><rect x="152" y="138" width="110" height="54" rx="12"/><text x="207" y="158">router</text><text class="sub" x="207" y="177">¿hace falta RAG?</text></g>
+        <g class="nodo" id="n-general" onclick="verCodigo('general')"><rect x="292" y="35" width="150" height="54" rx="12"/><text x="367" y="55">general</text><text class="sub" x="367" y="74">el modelo, sin RAG</text></g>
+        <g class="nodo" id="n-recuperar" onclick="verCodigo('recuperar')"><rect x="292" y="138" width="110" height="54" rx="12"/><text x="347" y="158">recuperar</text><text class="sub" x="347" y="177">top 5 parecidas</text></g>
+        <g class="nodo" id="n-pedido" onclick="verCodigo('pedido')"><rect x="292" y="241" width="150" height="54" rx="12"/><text x="367" y="261">pedido</text><text class="sub" x="367" y="280">herramienta, sin RAG</text></g>
+        <g class="nodo" id="n-evaluar" onclick="verCodigo('evaluar')"><rect x="432" y="138" width="110" height="54" rx="12"/><text x="487" y="158">evaluar</text><text class="sub" x="487" y="177">SKU · vigencia · dato</text></g>
+        <g class="nodo" id="n-corregir" onclick="verCodigo('corregir')"><rect x="432" y="241" width="110" height="54" rx="12"/><text x="487" y="261">corregir</text><text class="sub" x="487" y="280">pregunta al proveedor</text></g>
+        <g class="nodo" id="n-responder" onclick="verCodigo('responder')"><rect x="612" y="138" width="130" height="54" rx="12"/><text x="677" y="158">responder</text><text class="sub" x="677" y="177">solo datos con cita</text></g>
+      </svg>
+      <div class="codigo" id="codigo"><div class="t2"><b id="codigo-t"></b><button onclick="cerrarCodigo()">Cerrar</button></div><pre id="codigo-pre"></pre></div>
+      <div id="pasos"><div class="pista">Aquí aparecerá cada paso del grafo con lo que ha decidido.</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="t"><b>Las fichas que ha encontrado</b><small>y la revisión de cada una</small></div>
+      <div style="overflow-x:auto"><table class="rev" id="tabla"><tr><td class="pista">Todavía no hay fichas.</td></tr></table></div>
+      <div class="t" style="border-top:1px solid var(--borde)"><b>Evidencia final</b><small>lo único que CRAG se permite decir</small></div>
+      <div class="evid" id="evid"><div class="pista">—</div></div>
+    </section>
+  </div>
+</section>
+
+<!-- ======================= CATÁLOGO ======================= -->
+<section class="vista" id="v-cat">
+  <h2>El catálogo que consulta Pepito</h2>
+  <p class="intro">Fichas ficticias con las mismas trampas que en clase. Las rayadas son obsoletas: su texto parece correcto y solo los metadatos avisan. Las azules son la segunda fuente, el proveedor.</p>
+  <div class="leyenda"><span><span class="badge v">vigente</span> se puede usar</span><span><span class="badge o">obsoleta</span> trampa de vigencia</span><span><span class="badge p">proveedor</span> segunda fuente</span></div>
+  <div class="filtros" id="filtros"><input id="buscar" placeholder="Filtra por SKU, nombre o coche…" oninput="pintarCatalogo()"></div>
+  <div class="rejilla" id="rejilla"></div>
+</section>
+
+<!-- ======================= CUÁNDO ======================= -->
+<section class="vista" id="v-cuando">
+  <div class="lema">
+    <h2>¿Cuándo usar RAG?</h2>
+    <p>RAG significa buscar primero en tus propias fuentes y darle al modelo lo que encuentras para que conteste con eso, en lugar de fiarse de su memoria. Es como un examen a libro abierto: el modelo puede consultar los apuntes. CRAG añade algo más, comprobar que los apuntes son de este curso y de esta asignatura.</p>
+    <div class="tres-p"><span>¿El dato es <b>tuyo</b>?</span><span>¿El dato <b>cambia</b>?</span><span>¿Tienes que <b>demostrar</b> de dónde sale?</span></div>
+  </div>
+  <div class="dos">
+    <div class="col si" id="col-si"><h3>✅ Sí, usa RAG</h3></div>
+    <div class="col no" id="col-no"><h3>❌ No hace falta RAG</h3></div>
+  </div>
+  <h2 style="margin-bottom:10px">Y si usas RAG, revisa lo que encuentras</h2>
+  <div class="analog">
+    <div><b>Identidad</b>La llave de tu vecino es casi igual que la tuya. Casi no abre la puerta. BT-550 no es BT-500.</div>
+    <div><b>Vigencia</b>Un médico no te receta con una analítica de hace cinco años, aunque sea tuya. La ficha de 2019 ya no vale.</div>
+    <div><b>Cobertura</b>Saber cuánto cuesta un vuelo no te dice si puedes llevar al perro. La ficha con precio no dice si admite Start-Stop.</div>
+  </div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+let modo = "ia", iaDisponible = false, ocupado = false, codigo = {}, catalogo = [], proveedor = [], categoria = "Todas";
+
+const EJEMPLOS = [
+  ["Trampas del catálogo", [
+    "¿La batería BT-500 admite Start-Stop?",
+    "¿Cuánto cuesta la PF-102?",
+    "¿Precio de los AM-810?",
+    "¿La LH-930 está homologada?",
+    "¿Precio y garantía de la FH-330?",
+    "¿La DF-110 sirve para mi León?",
+  ]],
+  ["Búsqueda por síntoma", [
+    "Me vibra el volante al frenar, tengo un Ibiza",
+    "Por las mañanas no me arranca el coche",
+  ]],
+  ["Sin RAG", [
+    "¿Qué es el Start-Stop?",
+    "¿Qué diferencia hay entre una batería EFB y una AGM?",
+    "¿Cómo va mi pedido PP-1001?",
+    "¿Cuánto cuesta un vuelo a Roma?",
+  ]],
+];
+
+const CUANDO = {
+  si: [
+    ["Datos propios que el modelo no conoce", "Tu catálogo, tus contratos, tus manuales. El modelo no los vio al entrenarse.", "¿Cuánto cuesta la PF-102?"],
+    ["Datos que cambian a menudo", "Precios y stock cambian cada semana. Con RAG actualizas la ficha y listo, sin reentrenar.", "¿Precio de los AM-810?"],
+    ["Hay que citar la fuente", "Si el cliente reclama, puedes enseñar de qué ficha salió cada dato.", "¿La batería BT-500 admite Start-Stop?"],
+  ],
+  no: [
+    ["Cultura general", "El modelo ya sabe qué es el Start-Stop. Buscar en el catálogo solo añade coste y ruido.", "¿Qué es el Start-Stop?"],
+    ["Un dato exacto de una base de datos", "Un pedido, un saldo, una cita. No se busca por parecido, se consulta con una herramienta.", "¿Cómo va mi pedido PP-1001?"],
+    ["Pocos datos fijos", "Si todo cabe en el prompt (horario, teléfono, envíos), pégalo ahí y ahórrate el buscador.", null],
+    ["Fuera de tema", "Si nada del catálogo se parece, no fuerces fichas en el contexto.", "¿Cuánto cuesta un vuelo a Roma?"],
+  ],
+};
+
+// ---------------- modo ----------------
+function ponerModo(m) {
+  if (m === "ia" && !iaDisponible) return;
+  modo = m;
+  $("b-ia").classList.toggle("on", m === "ia");
+  $("b-local").classList.toggle("on", m === "local");
+}
+async function cargarEstado() {
+  const e = await (await fetch("/api/estado")).json();
+  iaDisponible = e.ia;
+  $("b-ia").disabled = !e.ia;
+  $("estado-ia").textContent = e.ia ? `${e.modelo.replace("openai:", "")} + embeddings · ${e.fichas} fichas` : e.motivo;
+  ponerModo(e.ia ? "ia" : "local");
+}
+
+// ---------------- vistas ----------------
+function verVista(v) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".vista").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  window.scrollTo(0, 0);
+}
+
+// ---------------- ejemplos ----------------
+function pintarEjemplos() {
+  $("grupos").innerHTML = EJEMPLOS.map(([t, qs]) =>
+    `<div class="grupo"><b>${t}</b>${qs.map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`).join("");
+  $("grupos").querySelectorAll("button").forEach(b => b.onclick = () => lanzar(b.dataset.q));
+}
+function pintarCuando() {
+  for (const lado of ["si", "no"]) {
+    $("col-" + lado).insertAdjacentHTML("beforeend", CUANDO[lado].map(([t, d, q]) =>
+      `<div class="caso"><b>${t}</b><p>${d}</p>${q ? `<button data-q="${esc(q)}">Pruébalo · ${esc(q)}</button>` : ""}</div>`).join(""));
+  }
+  document.querySelectorAll(".caso button").forEach(b => b.onclick = () => { verVista("lab"); lanzar(b.dataset.q); });
+}
+
+// ---------------- preguntar ----------------
+$("form").onsubmit = (e) => { e.preventDefault(); lanzar($("texto").value); };
+
+function lanzar(q) {
+  q = (q || "").trim();
+  if (!q || ocupado) return;
+  $("texto").value = q;
+  preguntar(q);
+}
+
+function cargando(id) {
+  $(id).querySelector(".texto").outerHTML = `<div class="texto"><div class="cargando"><i></i><i></i><i></i></div></div>`;
+  $(id).querySelectorAll(".fuentes, .aviso").forEach(n => n.remove());
+}
+
+async function preguntar(q) {
+  ocupado = true; $("enviar").disabled = true; $("enviar").textContent = "Pensando…";
+  ["r-sin", "r-ing", "r-crag"].forEach(cargando);
+  limpiarGrafo();
+  $("pasos").innerHTML = `<div class="pista">Ejecutando el grafo…</div>`;
+  $("tabla").innerHTML = `<tr><td class="pista">Buscando…</td></tr>`;
+  $("evid").innerHTML = `<div class="pista">—</div>`;
+  try {
+    const r = await fetch("/api/preguntar", { method:"POST", headers:{ "Content-Type":"application/json" },
+                                             body: JSON.stringify({ texto:q, modo }) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    pintarSinRag(d.sin_rag, d.modo);
+    pintarIngenuo(d.ingenuo, d.crag);
+    await animarGrafo(d.crag.traza);
+    pintarCrag(d.crag);
+    pintarTabla(d.crag);
+    pintarEvidencia(d.crag);
+  } catch (err) {
+    $("pasos").innerHTML = `<div class="aviso mal">No se ha podido preguntar: ${esc(err.message)}. ¿Está arrancado el servidor?</div>`;
+  } finally {
+    ocupado = false; $("enviar").disabled = false; $("enviar").textContent = "Preguntar";
+  }
+}
+
+function conCitas(t) { return esc(t).replace(/\[([A-Z]{2,4}-[A-Z0-9-]+)\]/g, `<span class="cita">$1</span>`); }
+
+function ponerTexto(id, html, vacio=false) {
+  $(id).querySelector(".texto").outerHTML = `<div class="texto${vacio ? " vacio" : ""}">${html}</div>`;
+}
+
+function pintarSinRag(s, m) {
+  ponerTexto("r-sin", esc(s.respuesta), m !== "ia");
+  $("r-sin").insertAdjacentHTML("beforeend",
+    `<div class="aviso info">No ha mirado ninguna ficha. Si da un dato concreto de la tienda, se lo ha inventado.</div>`);
+}
+
+function problema(f, crag) {
+  if (!f.vigente) return `obsoleta (${f.fecha})`;
+  if (crag.sku && f.sku !== crag.sku) return `otro SKU (${f.sku})`;
+  return "";
+}
+
+function pintarIngenuo(s, crag) {
+  ponerTexto("r-ing", conCitas(s.respuesta));
+  const chips = s.fuentes.map(f => {
+    const p = problema(f, crag);
+    return `<span class="ficha-chip ${p ? "mal" : ""}" title="${esc(f.nombre)}">${esc(f.id)}${p ? " · " + esc(p) : ""}</span>`;
+  }).join("");
+  const malas = s.fuentes.filter(f => problema(f, crag));
+  const aviso = malas.length
+    ? `<div class="aviso mal">Ha leído ${malas.length} ficha${malas.length > 1 ? "s" : ""} que no debería usar y nadie lo ha comprobado.</div>`
+    : `<div class="aviso info">Fichas pasadas al modelo sin revisar.</div>`;
+  $("r-ing").insertAdjacentHTML("beforeend", aviso + `<div class="fuentes">${chips}</div>`);
+}
+
+function pintarCrag(c) {
+  ponerTexto("r-crag", conCitas(c.respuesta));
+  let aviso;
+  if (c.ruta === "general") aviso = `<div class="aviso info">El router ha decidido que no hace falta RAG. Contesta el modelo directamente.</div>`;
+  else if (c.ruta === "pedido") aviso = `<div class="aviso info">Dato exacto: lo consulta una herramienta en la base de datos, no un buscador.</div>`;
+  else if (c.faltan.length) aviso = `<div class="aviso mal">Se abstiene en: ${c.faltan.map(esc).join(", ")}. Mejor «no lo sé» que inventar.</div>`;
+  else if (c.decision === "sin_resultado") aviso = `<div class="aviso mal">Ninguna ficha vigente encaja. No fuerza una respuesta.</div>`;
+  else aviso = `<div class="aviso bien">Todos los datos están verificados y citados.</div>`;
+  const usadas = new Set([...Object.values(c.evidencia).map(e => e.fuente), ...c.candidatas]);
+  const chips = [...usadas].map(id => `<span class="ficha-chip ${id.startsWith("PROV") ? "prov" : "bien"}">${esc(id)}</span>`).join("");
+  $("r-crag").insertAdjacentHTML("beforeend", aviso + (chips ? `<div class="fuentes">${chips}</div>` : ""));
+}
+
+// ---------------- grafo ----------------
+function limpiarGrafo() {
+  document.querySelectorAll(".nodo").forEach(n => n.classList.remove("activo", "visto"));
+  document.querySelectorAll(".arista").forEach(a => a.classList.remove("viva"));
+}
+const pausa = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function animarGrafo(traza) {
+  limpiarGrafo();
+  $("pasos").innerHTML = "";
+  let anterior = null;
+  for (const [i, p] of traza.entries()) {
+    if (anterior) document.getElementById(`e-${anterior}-${p.nodo}`)?.classList.add("viva");
+    const n = document.getElementById("n-" + p.nodo);
+    document.querySelectorAll(".nodo.activo").forEach(x => { x.classList.remove("activo"); x.classList.add("visto"); });
+    n?.classList.add("activo");
+    $("pasos").insertAdjacentHTML("beforeend",
+      `<div class="paso"><span class="n">${i + 1}</span><div><b>${esc(p.titulo)}</b><br><span>${conCitas(p.detalle)}</span></div></div>`);
+    anterior = p.nodo;
+    await pausa(650);
+  }
+  document.querySelectorAll(".nodo.activo").forEach(x => { x.classList.remove("activo"); x.classList.add("visto"); });
+}
+
+async function verCodigo(nodo) {
+  if (!Object.keys(codigo).length) codigo = await (await fetch("/api/codigo")).json();
+  const extra = { evaluar: ["revisar", "seleccionar"], corregir: ["seleccionar"] }[nodo] || [];
+  $("codigo-t").textContent = `def ${nodo}() · app.py`;
+  $("codigo-pre").textContent = [nodo, ...extra].map(k => codigo[k]).join("\n\n");
+  $("codigo").classList.add("on");
+  $("codigo").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function cerrarCodigo() { $("codigo").classList.remove("on"); }
+
+// ---------------- tabla y evidencia ----------------
+function marca(v, si="✓", no="✗") {
+  if (v === null || v === undefined) return `<span class="s na">—</span>`;
+  return v ? `<span class="s si">${si}</span>` : `<span class="s no">${no}</span>`;
+}
+
+function pintarTabla(c) {
+  if (!c.recuperadas.length) {
+    $("tabla").innerHTML = `<tr><td class="pista">${c.ruta === "catalogo" ? "Sin fichas." : "Esta pregunta no ha pasado por el buscador: el router ha decidido que no hace falta RAG."}</td></tr>`;
+    return;
+  }
+  const max = Math.max(...c.recuperadas.map(f => f.puntos), 0.0001);
+  const filas = c.recuperadas.map(f => {
+    const r = f.revision;
+    const cubre = r.cubre.length ? r.cubre.join(", ") : "nada de lo pedido";
+    return `<tr class="${r.valida ? "ok" : ""}">
+      <td class="id">${esc(f.id)}<small>${esc(f.nombre)}</small></td>
+      <td>${f.puntos}<div class="barra"><i style="width:${Math.max(4, 100 * f.puntos / max)}%"></i></div></td>
+      <td>${marca(r.sku_ok)}</td>
+      <td>${marca(r.vigente)}<small>${esc(f.fecha)}</small></td>
+      <td class="ocultable">${r.cubre.length ? `<span class="s si">✓</span>` : `<span class="s no">✗</span>`}<small>${esc(cubre)}</small></td>
+      <td>${r.valida ? `<span class="s si">Se usa</span>` : `<span class="s no">Descartada</span><small>${esc(r.motivos.join(", "))}</small>`}</td>
+    </tr>`;
+  }).join("");
+  $("tabla").innerHTML = `<tr><th>Ficha</th><th>Parecido</th><th>SKU</th><th>Vigente</th><th class="ocultable">Tiene el dato</th><th>Veredicto</th></tr>${filas}`;
+}
+
+const NOMBRE = { precio:"Precio", stock:"Stock", garantia:"Garantía", start_stop:"Start-Stop", compatible:"Compatibilidad", homologada:"Homologación" };
+
+function pintarEvidencia(c) {
+  const filas = [];
+  for (const [campo, e] of Object.entries(c.evidencia))
+    filas.push(`<div class="fila"><b>${NOMBRE[campo] || campo}</b><span>${esc(e.valor)}</span><span class="ficha-chip ${e.fuente.startsWith("PROV") ? "prov" : "bien"}">${esc(e.fuente)}</span></div>`);
+  for (const campo of c.faltan)
+    filas.push(`<div class="fila"><b>${NOMBRE[campo] || campo}</b><span class="s no">Pendiente, ninguna fuente lo confirma</span></div>`);
+  for (const campo of c.conflictos)
+    filas.push(`<div class="aviso mal">Dos fichas vigentes daban ${esc(NOMBRE[campo] || campo).toLowerCase()} distinto. Se ha resuelto con el proveedor o se deja pendiente.</div>`);
+  if (c.candidatas.length)
+    filas.push(`<div class="fila"><b>Fichas válidas</b>${c.candidatas.map(id => `<span class="ficha-chip bien">${esc(id)}</span>`).join("")}</div>`);
+  if (!filas.length)
+    filas.push(`<div class="pista">${c.ruta === "catalogo" ? "Ninguna evidencia válida." : "No usa catálogo en esta ruta."}</div>`);
+  $("evid").innerHTML = filas.join("");
+}
+
+// ---------------- catálogo ----------------
+async function cargarCatalogo() {
+  const d = await (await fetch("/api/catalogo")).json();
+  catalogo = d.catalogo; proveedor = d.proveedor;
+  const cats = ["Todas", ...new Set(catalogo.map(f => f.categoria)), "Proveedor"];
+  $("filtros").insertAdjacentHTML("beforeend", cats.map(c => `<button data-c="${c}" class="${c === "Todas" ? "on" : ""}">${c}</button>`).join(""));
+  $("filtros").querySelectorAll("button").forEach(b => b.onclick = () => {
+    categoria = b.dataset.c;
+    $("filtros").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    pintarCatalogo();
+  });
+  pintarCatalogo();
+}
+function pintarCatalogo() {
+  const q = $("buscar").value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const todas = [...catalogo, ...proveedor].filter(f =>
+    (categoria === "Todas" || f.categoria === categoria) &&
+    JSON.stringify(f).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(q));
+  $("rejilla").innerHTML = todas.map(f => {
+    const tipo = f.fuente === "proveedor" ? "prov" : (f.vigente ? "" : "obs");
+    const badge = f.fuente === "proveedor" ? `<span class="badge p">proveedor</span>` :
+                  (f.vigente ? `<span class="badge v">vigente</span>` : `<span class="badge o">obsoleta · ${esc(f.fecha)}</span>`);
+    const datos = Object.entries(f.hechos).map(([k, v]) => `<dt>${NOMBRE[k] || k}</dt><dd>${esc(v)}</dd>`).join("");
+    return `<div class="tarjeta ${tipo}"><div class="arriba"><span class="id">${esc(f.id)}</span>${badge}</div>
+      <h4>${esc(f.sku)} · ${esc(f.nombre)}</h4><p>${esc(f.texto)}</p><dl>${datos}</dl></div>`;
+  }).join("") || `<div class="pista">Nada coincide.</div>`;
+}
+
+pintarEjemplos();
+pintarCuando();
+cargarEstado();
+cargarCatalogo();
+</script>
+</body>
+</html>
