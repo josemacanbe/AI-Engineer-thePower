@@ -9,6 +9,7 @@ Proyecto práctico de AI Engineer en thePower. Construimos un asistente para una
 | S6 · Observabilidad | [Langfuse y LangSmith](s6/) | [Presentación](materiales/s06-observabilidad/) |
 | S8 · Gemini y Claude | [Clasificación, multimodalidad y evaluación](s8/) | [Presentación e intro en vídeo](materiales/s08-gemini-claude/) |
 | S11 · RAG avanzado | [Recuperación correctiva con LangGraph](s11/) | [Presentación y práctica EventHub](materiales/s11-rag-avanzado/) · [Vídeo Evolución de RAG](materiales/s11-rag-avanzado/evolucion-de-rag.mp4) |
+| S12 · Deep research y multimodal | [Foto, voz, investigación y grafo completo](s12/) | [Presentación y práctica EventHub](materiales/s12-deep-research-multimodal/) · [Vídeo de introducción](materiales/s12-deep-research-multimodal/introduccion-deep-research-y-multimodal.mp4) · [Vídeo de conclusión](materiales/s12-deep-research-multimodal/conclusion-deep-research-y-multimodal.mp4) |
 
 ## Clonar y preparar el entorno
 
